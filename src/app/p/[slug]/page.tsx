@@ -200,7 +200,7 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
               href="https://www.linkedin.com/in/azhankhan0/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-inherit no-underline hover:underline"
+              className="font-semibold text-amber-600 underline-offset-2 hover:underline dark:text-amber-400"
             >
               Azhan Khan
             </a>
