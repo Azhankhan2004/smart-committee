@@ -194,7 +194,17 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
 
         <footer className="border-t border-slate-200 pb-6 pt-4 text-center text-xs text-slate-400 dark:border-slate-800">
           <p>Names, phone numbers and individual payments are private and only visible to committee admins.</p>
-          <p className="mt-1">Made by Azhan Khan</p>
+          <p className="mt-1">
+            Made by{" "}
+            <a
+              href="https://www.linkedin.com/in/azhankhan0/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-inherit no-underline hover:underline"
+            >
+              Azhan Khan
+            </a>
+          </p>
         </footer>
       </main>
     </div>
