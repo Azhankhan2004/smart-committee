@@ -50,6 +50,8 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
   const hiddenSlots = new Set(c.months.filter((m) => m.is_announced && !revealed(m) && m.winner_slot).map((m) => m.winner_slot!));
   const plannedFor = new Map(c.months.filter((m) => !m.is_announced && m.winner_slot).map((m) => [m.winner_slot!, m]));
   const done = c.months.filter(revealed).length;
+  // Banners of every winner whose month has started, newest first.
+  const winnerBanners = c.months.filter((m) => revealed(m) && m.winner_slot).reverse();
   const lucky = c.winner_selection === "lucky_draw";
 
   return (
@@ -149,6 +151,36 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
             })}
           </div>
         </section>
+
+        {winnerBanners.length > 0 && (
+          <section>
+            <h2 className="text-lg font-bold">Winner banners</h2>
+            <p className="text-sm text-slate-500">Each winner&rsquo;s banner appears here on the 1st of their month.</p>
+            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {winnerBanners.map((m) => (
+                <a
+                  key={m.month_number}
+                  href={`/api/banner/${c.slug}/${m.month_number}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`/api/banner/${c.slug}/${m.month_number}`}
+                    alt={`Month ${m.month_number} winner: slot ${m.winner_slot}`}
+                    loading="lazy"
+                    className="w-full rounded-2xl shadow-lg transition group-hover:scale-[1.02]"
+                  />
+                  <p className="mt-2 text-center text-sm font-semibold">
+                    Slot {m.winner_slot} · Month {m.month_number}
+                    <span className="block text-xs font-normal text-slate-500">{monthLabel(m.period_month)}</span>
+                  </p>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section>
           <h2 className="text-lg font-bold">Schedule</h2>
