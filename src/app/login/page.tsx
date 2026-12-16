@@ -15,9 +15,9 @@ const COMMITTEE_SLUG = "hope-for-the-help";
 /** The HFH logo saved in the app (Settings → Committee logo). Falls back to an "HFH" badge. */
 async function getLogo(): Promise<string | null> {
   try {
-    return (await getPublicCommittee(COMMITTEE_SLUG))?.logo ?? null;
+    return (await getPublicCommittee(COMMITTEE_SLUG))?.logo ?? "/hfh-logo.png";
   } catch {
-    return null;
+    return "/hfh-logo.png";
   }
 }
 

@@ -17,8 +17,9 @@ export default async function CommitteesPage({ searchParams }: { searchParams: P
     <div className="min-h-dvh">
       <header className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-3 dark:border-slate-800 dark:bg-slate-900">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-800 text-sm font-black text-white">SC</span>
-          <span className="text-sm font-bold">Smart Committee</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/hfh-logo.png" alt="HFH" className="size-9 rounded-xl bg-white object-contain p-0.5 ring-1 ring-slate-200" />
+          <span className="text-sm font-bold">Hope for Help Committee</span>
         </Link>
         <div className="flex items-center gap-2">
           <span className="hidden text-xs text-slate-500 sm:inline">{email}</span>

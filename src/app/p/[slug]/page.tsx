@@ -68,8 +68,9 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
         <div className="absolute inset-0 bg-gradient-to-t from-brand-950/70 via-transparent to-brand-950/30" />
         <div className="relative mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
           <span className="flex items-center gap-2 text-sm font-semibold">
-            <span className="grid size-8 place-items-center rounded-lg bg-white/10 text-xs font-black ring-1 ring-white/20">SC</span>
-            Smart Committee
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hfh-logo.png" alt="HFH" className="size-8 rounded-lg bg-white object-contain p-0.5 ring-1 ring-white/20" />
+            Hope for Help Committee
           </span>
           <div className="flex items-center gap-1">
             <ThemeToggle className="text-white hover:bg-white/10 dark:text-white" />

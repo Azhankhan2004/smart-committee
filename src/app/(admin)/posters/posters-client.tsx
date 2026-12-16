@@ -191,7 +191,8 @@ export function PostersClient({
                 {/* Header */}
                 <div className="relative flex items-center justify-between px-[84px] pt-[84px]">
                   <div className="flex items-center gap-5">
-                    <div className="grid size-[76px] place-items-center rounded-[22px] bg-white/10 text-[30px] font-black ring-1 ring-white/25">SC</div>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/hfh-logo.png" alt="HFH" className="size-[76px] rounded-[22px] bg-white object-contain p-1.5 ring-1 ring-white/25" />
                     <div>
                       <p className="text-[34px] font-bold leading-tight">{settings.committee_name}</p>
                       <p className="text-[24px] text-emerald-100/70">Month {s.month_number} of {schedules.length} · {monthLabel(s.period_month)}</p>

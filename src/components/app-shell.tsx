@@ -32,12 +32,11 @@ function isActive(pathname: string, href: string) {
 function Logo({ name }: { name: string }) {
   return (
     <div className="flex items-center gap-2.5">
-      <div className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-800 text-sm font-black text-white shadow-md shadow-brand-900/20">
-        SC
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/hfh-logo.png" alt="HFH" className="size-9 rounded-xl bg-white object-contain p-0.5 shadow-md shadow-brand-900/20 ring-1 ring-slate-200" />
       <div className="leading-tight">
         <p className="text-sm font-bold">{name}</p>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400">Smart Committee</p>
+        <p className="text-[11px] text-slate-500 dark:text-slate-400">Committee management</p>
       </div>
     </div>
   );
@@ -119,7 +118,7 @@ export function AppShell({
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white px-3 py-4 lg:flex dark:border-slate-800 dark:bg-slate-900">
         <div className="px-2">
-          <Logo name="Smart Committee" />
+          <Logo name="Hope for Help Committee" />
         </div>
         <div className="mt-4">
           <CommitteeSwitcher committee={committee} committees={committees} />
@@ -173,7 +172,7 @@ export function AppShell({
         <div className="mx-auto max-w-6xl">
           {children}
           <footer className="mt-10 border-t border-slate-200 pt-4 text-center text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
-            Smart Committee · Made by Azhan Khan
+            Hope for Help Committee · Made by Azhan Khan
           </footer>
         </div>
       </main>

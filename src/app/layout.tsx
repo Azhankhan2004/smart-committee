@@ -3,7 +3,7 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: { default: "Smart Committee", template: "%s · Smart Committee" },
+  title: { default: "Hope for Help Committee", template: "%s · Hope for Help Committee" },
   description: "Manage a family savings committee: members, payments, winners and WhatsApp reminders.",
   robots: { index: false, follow: false },
 };
