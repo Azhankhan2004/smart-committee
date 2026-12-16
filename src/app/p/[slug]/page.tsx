@@ -46,12 +46,10 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
   const isThisMonth = !!current && lastAnnounced?.month_number === current.month_number;
   // A winner drawn early for a future month stays hidden until that month starts (1st of the month).
   const revealed = (m: { is_announced: boolean; phase: string }) => m.is_announced && m.phase !== "upcoming";
-  const revealedMonths = new Set(c.months.filter(revealed).map((m) => m.month_number));
   const wonBy = new Map(c.months.filter((m) => revealed(m) && m.winner_slot).map((m) => [m.winner_slot!, m]));
   const hiddenSlots = new Set(c.months.filter((m) => m.is_announced && !revealed(m) && m.winner_slot).map((m) => m.winner_slot!));
   const plannedFor = new Map(c.months.filter((m) => !m.is_announced && m.winner_slot).map((m) => [m.winner_slot!, m]));
   const done = c.months.filter(revealed).length;
-  const draws = c.draws.filter((d) => revealedMonths.has(d.month_number));
   const lucky = c.winner_selection === "lucky_draw";
 
   return (
@@ -192,11 +190,11 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
           </div>
         </section>
 
-        {draws.length > 0 && (
+        {c.draws.length > 0 && (
           <section>
             <h2 className="text-lg font-bold">Lucky draw history</h2>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-              {draws.map((d, i) => (
+              {c.draws.map((d, i) => (
                 <li key={i} className="card card-pad">
                   <p className="text-sm text-slate-500">Month {d.month_number} · {formatDateTime(d.created_at)}</p>
                   <div className="mt-2 flex items-center gap-3">

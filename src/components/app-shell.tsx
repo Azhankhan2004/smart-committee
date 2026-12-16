@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
-  BarChart3, Bell, Check, ChevronsUpDown, CreditCard, Dices, ExternalLink, FileClock, Image as ImageIcon, LayoutDashboard,
+  BarChart3, Bell, BrainCircuit, Check, ChevronsUpDown, CreditCard, Dices, ExternalLink, FileClock, Image as ImageIcon, LayoutDashboard,
   LogOut, Menu, Plus, Settings, Sparkles, Trophy, Users, X,
 } from "lucide-react";
 import { cn } from "@/lib/format";
@@ -18,12 +18,12 @@ const NAV = [
   { href: "/banners", label: "Winner banners", icon: Sparkles },
   { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/posters", label: "Posters", icon: ImageIcon },
+  { href: "/ai", label: "AI Insights", icon: BrainCircuit },
   { href: "/reports", label: "Reports", icon: BarChart3 },
   { href: "/audit", label: "Activity log", icon: FileClock },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 const MOBILE_MAIN = NAV.slice(0, 4);
-const MOBILE_MORE = NAV.slice(4);
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -98,14 +98,19 @@ export function AppShell({
   committees,
   email,
   role,
+  aiEnabled = true,
 }: {
   children: ReactNode;
   committee: ShellCommittee;
   committees: { id: string; name: string; role: string }[];
   email: string;
   role: string;
+  aiEnabled?: boolean;
 }) {
   const pathname = usePathname();
+  // The AI page is hidden everywhere when the owner switches AI features off in Settings.
+  const nav = aiEnabled ? NAV : NAV.filter((n) => n.href !== "/ai");
+  const MOBILE_MORE = nav.slice(4);
   const [moreOpen, setMoreOpen] = useState(false);
   const committeeName = committee.name;
 
@@ -120,7 +125,7 @@ export function AppShell({
           <CommitteeSwitcher committee={committee} committees={committees} />
         </div>
         <nav className="mt-4 flex-1 space-y-0.5 overflow-y-auto">
-          {NAV.map(({ href, label, icon: Icon }) => (
+          {nav.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}

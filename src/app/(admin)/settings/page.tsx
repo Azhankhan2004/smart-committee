@@ -4,6 +4,8 @@ import { getSettings } from "@/lib/data";
 import { appUrl } from "@/lib/env";
 import { serviceRoleConfigured } from "@/lib/supabase/admin";
 import { getWhatsAppConfig, publicStatus } from "@/lib/whatsapp";
+import { getAiEnabled } from "@/lib/ai/settings";
+import { AiToggle } from "./ai-toggle";
 import { SettingsClient } from "./settings-client";
 
 export const metadata = { title: "Settings" };
@@ -29,6 +31,7 @@ export default async function SettingsPage() {
         wa={publicStatus(await getWhatsAppConfig(committeeId))}
         server={{ cronSecret: Boolean(process.env.CRON_SECRET), serviceRole: serviceRoleConfigured(), appUrl: appUrl() }}
       />
+      <AiToggle enabled={await getAiEnabled(db, committeeId)} isOwner={role === "owner"} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, Banknote, CalendarClock, CalendarDays, CheckCircle2, Clock, Hourglass, Trophy, Users, Wallet } from "lucide-react";
+import { AlertTriangle, Banknote, BrainCircuit, CalendarClock, CalendarDays, CheckCircle2, Clock, Hourglass, Trophy, Users, Wallet } from "lucide-react";
 import { CollectionsChart, StatusBreakdown } from "@/components/charts";
 import { Badge, Card, EmptyState, Notice, PageHeader, PaymentBadge, Progress, StatCard } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
@@ -8,6 +8,8 @@ import { getMembers, getPayments, getSchedules, getSettings } from "@/lib/data";
 import { diffDays, formatDate, monthLabel, shortMonthLabel, todayInTimeZone } from "@/lib/dates";
 import { formatMoney, memberLabel, percent } from "@/lib/format";
 import { getWhatsAppConfig, publicStatus } from "@/lib/whatsapp";
+import { getAiEnabled } from "@/lib/ai/settings";
+import { predictMemberRisks } from "@/lib/ml/risk";
 
 export default async function DashboardPage() {
   const { db, committeeId } = await requireAdmin();
@@ -21,6 +23,12 @@ export default async function DashboardPage() {
   const cur = pos.current;
   const payments = cur ? await getPayments(db, committeeId, { scheduleId: cur.id }) : [];
   const cc = settings.currency;
+
+  // AI: payment-risk prediction (only when AI features are switched on in Settings)
+  const aiOn = await getAiEnabled(db, committeeId);
+  const risky = aiOn
+    ? predictMemberRisks(members, await getPayments(db, committeeId), today).filter((r) => r.level !== "low").slice(0, 6)
+    : [];
 
   const totalCollected = schedules.reduce((s, m) => s + m.collected_total, 0);
   const activeMembers = members.filter((m) => m.is_active);
@@ -187,6 +195,27 @@ export default async function DashboardPage() {
               </tbody>
             </table>
           </div>
+        </Card>
+      )}
+
+      {aiOn && (
+        <Card
+          className="mt-5"
+          title={<span className="flex items-center gap-2"><BrainCircuit className="size-4 text-brand-600" /> AI: who may pay late next time</span>}
+          action={<Link href="/ai" className="text-sm font-semibold text-brand-700 dark:text-brand-300">AI Insights →</Link>}
+        >
+          {risky.length === 0 ? (
+            <p className="text-sm text-slate-500">The model sees no medium or high risk members right now.</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {risky.map((r) => (
+                <Badge key={r.memberId} tone={r.level === "high" ? "red" : "amber"}>
+                  Slot {r.slot} · {Math.round(r.probability * 100)}%
+                </Badge>
+              ))}
+            </div>
+          )}
+          <p className="mt-2 text-xs text-slate-500">Machine-learning estimate, not a certainty. Consider sending these members their reminder early.</p>
         </Card>
       )}
 
