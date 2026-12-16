@@ -1,16 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Bot, Send, User } from "lucide-react";
+import { ADMIN_SUGGESTIONS } from "@/lib/ai/faq-bot";
 import { cn } from "@/lib/format";
 
 type Msg = { role: "user" | "assistant"; content: string; source?: string };
 
-const SUGGESTIONS = [
-  "Is mahine kis kis ne pay nahi kiya?",
-  "Kitna paisa jama hua hai?",
-  "Agle mahine ka winner kaun hai?",
-  "Kaun se members late kar sakte hain?",
-];
+const SUGGESTIONS = ADMIN_SUGGESTIONS;
 
 export function ChatClient({ geminiReady }: { geminiReady: boolean }) {
   const [messages, setMessages] = useState<Msg[]>([

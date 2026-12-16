@@ -7,6 +7,9 @@ import { formatDate, formatDateTime, monthLabel } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 import { themeFor } from "@/lib/letter-themes";
 import { getPublicCommittee } from "@/lib/public-data";
+import { publicBotFacts } from "@/lib/ai/bot-facts";
+import { getPublicBotExtras } from "@/lib/ai/public-extras";
+import { PublicAssistant } from "./public-assistant";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +56,7 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
   // Banners of every winner whose month has started, newest first.
   const winnerBanners = c.months.filter((m) => revealed(m) && m.winner_slot).reverse();
   const lucky = c.winner_selection === "lucky_draw";
+  const extras = await getPublicBotExtras(c.slug);
 
   return (
     <div className="min-h-dvh">
@@ -126,6 +130,8 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
             </div>
           </section>
         )}
+
+        {extras.aiEnabled && <PublicAssistant facts={publicBotFacts(c, extras)} />}
 
         <section>
           <h2 className="text-lg font-bold">Members</h2>

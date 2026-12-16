@@ -10,6 +10,8 @@ Is update mein 3 cheezein add hui hain:
 
 Sab kuch admin panel ke naye page **AI Insights** par hai. Dashboard par bhi ek chhota "AI: who may pay late" card hai.
 
+**v3.1:** Public page (`/p/...`) par bhi ek **Committee Assistant** hai jo aam sawalon ke jawab deta hai ("Agli BC kis ki hai?", "BC kab milti hai?", "Payment ki last date?"). Ye sirf public maloomat use karta hai. Settings → AI features **Off** karne se ye bhi chhup jata hai.
+
 ---
 
 ## Step 1 — Database upgrade (sirf ek baar)

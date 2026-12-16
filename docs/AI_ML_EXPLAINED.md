@@ -63,3 +63,16 @@ Tawk.to ek live-chat widget hai: us ka bot hamare database ka data nahi parh sak
 - **"Library kyun use nahi ki?"** → Seekhne ke liye algorithms khud likhe; har line samjha sakta hoon.
 - **"Accuracy 100% kyun nahi?"** → Labels mein randomness hai; overfitting se bachna zaroori hai; isi liye test set alag rakha.
 - **"Model ghalat ho to?"** → Sirf reminder jaldi bhejne ke liye use hota hai; koi faisla (winner, paisa) model nahi karta.
+
+## 10. Committee Assistant ka "offline brain" (v3.1) — rule-based NLP
+Gemini key ke bagair bhi bot kaafi sawalon ke jawab deta hai (`src/lib/ai/faq-bot.ts`):
+1. **Normalisation:** sawal ko lower case karna, punctuation hatana.
+2. **Intent detection:** keywords se pehchanna ke sawal kis baare mein hai — agli BC, BC kab milti hai, payment due date, kisi slot ka status, kisi mahine ka winner, kaun jeet chuka / kaun baqi, rules, reserve, risk.
+3. **Entity extraction:** sawal mein se cheezein nikalna — slot letter ("Slot E", "E ka"), mahina ("January", "month 5").
+4. **Answer generation:** committee ke data se jawab banana.
+
+**Do audiences, ek engine:**
+- **Admin:** sab kuch — kis ne pay kiya, collection, ML risk, pehle se nikle hue future winners.
+- **Public page:** sirf wohi jo public page par pehle se hai. Kis ne pay kiya nahi batata (sirf "17 / 17"), risk nahi batata, aur jo winner pehle draw ho chuka ho us ka naam us mahine ki 1 tareekh se pehle **nahi** batata. Public bot browser mein hi chalta hai — koi server call nahi, is liye koi data leak ya API kharcha nahi.
+
+Tests: `tests/faq-bot.test.ts` (privacy rules bhi test hoti hain).

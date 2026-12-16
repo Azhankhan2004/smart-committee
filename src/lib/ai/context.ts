@@ -28,6 +28,9 @@ export type ChatFacts = {
   winners: { month: number; label: string; slot: string | null; reserved: boolean }[];
   risks: { slot: string; level: RiskLevel; percent: number; reasons: string[] }[];
   activeSlots: string[];
+  dueDay: number;
+  drawDay: number;
+  lucky: boolean;
 };
 
 export function buildFacts(input: {
@@ -64,6 +67,9 @@ export function buildFacts(input: {
     winners: schedules.map((s) => ({ month: s.month_number, label: monthLabel(s.period_month), slot: s.winner_slot, reserved: Boolean(s.reserve_status) })),
     risks: risks.map((r) => ({ slot: r.slot, level: r.level, percent: Math.round(r.probability * 100), reasons: r.reasons })),
     activeSlots: members.filter((m) => m.is_active).map((m) => m.slot_code).sort(),
+    dueDay: settings.payment_due_day,
+    drawDay: settings.winner_announcement_day,
+    lucky: settings.winner_selection === "lucky_draw",
   };
 }
 
@@ -75,6 +81,7 @@ export function factsToText(f: ChatFacts): string {
     `Committee: ${f.committeeName}. Today: ${f.today}.`,
     `Rules: each member pays ${m(f.monthly)} per month; one member receives ${m(f.payout)} each month; ${f.totalMonths} months in total.`,
     `Active members (slots): ${list(f.activeSlots)}.`,
+    `Payment is due by day ${f.dueDay} of each month. The winner is announced around day ${f.drawDay} of each month (${f.lucky ? "lucky draw among members who have not won yet" : "fixed order"}). The admin hands the payout to the winner.`,
     `Total collected so far (all months): ${m(f.totalCollected)}.`,
   ];
   if (f.currentMonth) {

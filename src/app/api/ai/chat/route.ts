@@ -3,7 +3,7 @@ import { adminForAction } from "@/lib/auth";
 import { factsToText, SYSTEM_PROMPT } from "@/lib/ai/context";
 import { askGemini, type ChatTurn } from "@/lib/ai/gemini";
 import { loadAiData } from "@/lib/ai/load";
-import { offlineAnswer } from "@/lib/ai/offline";
+import { answerQuestion } from "@/lib/ai/faq-bot";
 import { geminiConfigured, getAiEnabled } from "@/lib/ai/settings";
 
 export const dynamic = "force-dynamic";
@@ -44,8 +44,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ answer, source: "gemini" });
     } catch (e) {
       console.error("[ai-chat] Gemini failed, using offline answer:", e instanceof Error ? e.message : e);
-      return NextResponse.json({ answer: offlineAnswer(question.content, data.facts), source: "offline", note: "Gemini is not responding, so a simple offline answer was used." });
+      return NextResponse.json({ answer: answerQuestion(question.content, data.botFacts), source: "offline", note: "Gemini is not responding, so a simple offline answer was used." });
     }
   }
-  return NextResponse.json({ answer: offlineAnswer(question.content, data.facts), source: "offline" });
+  return NextResponse.json({ answer: answerQuestion(question.content, data.botFacts), source: "offline" });
 }

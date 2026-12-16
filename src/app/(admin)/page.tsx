@@ -215,7 +215,9 @@ export default async function DashboardPage() {
               ))}
             </div>
           )}
-          <p className="mt-2 text-xs text-slate-500">Machine-learning estimate, not a certainty. Consider sending these members their reminder early.</p>
+          {risky.length > 0 && (
+            <p className="mt-2 text-xs text-slate-500">Machine-learning estimate, not a certainty. Consider sending these members their reminder early.</p>
+          )}
         </Card>
       )}
 
