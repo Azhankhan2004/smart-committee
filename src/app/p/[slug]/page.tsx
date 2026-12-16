@@ -14,13 +14,25 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const c = await getPublicCommittee(slug).catch(() => null);
   if (!c) return { title: "Committee not found" };
-  const last = [...c.months].reverse().find((m) => m.is_announced);
+  const last = bannerMonth(c.months);
   return {
     title: c.name,
     description: `${c.name}: ${c.months.length}-month committee. Members, winners and lucky draws by letter.`,
     robots: { index: false, follow: false },
     openGraph: last ? { images: [{ url: `/api/banner/${c.slug}/${last.month_number}`, width: 1080, height: 1080 }] } : undefined,
   };
+}
+
+/**
+ * Which winner banner to show on the public page.
+ * - This month's winner, if it has been announced (changes automatically on the 1st of each month).
+ * - Otherwise the most recent winner up to this month (never a future month that was drawn early).
+ */
+function bannerMonth<T extends { month_number: number; phase: string; is_announced: boolean }>(months: T[]): T | null {
+  const current = months.find((m) => m.phase === "current");
+  if (current?.is_announced) return current;
+  const upTo = current ? current.month_number : Infinity;
+  return [...months].reverse().find((m) => m.is_announced && m.phase !== "upcoming" && m.month_number <= upTo) ?? null;
 }
 
 export default async function PublicCommitteePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -30,10 +42,16 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
 
   const current = c.months.find((m) => m.phase === "current") ?? null;
   const next = current ? c.months.find((m) => m.month_number === current.month_number + 1) : c.months.find((m) => m.phase === "upcoming");
-  const lastAnnounced = [...c.months].reverse().find((m) => m.is_announced) ?? null;
-  const wonBy = new Map(c.months.filter((m) => m.is_announced && m.winner_slot).map((m) => [m.winner_slot!, m]));
+  const lastAnnounced = bannerMonth(c.months);
+  const isThisMonth = !!current && lastAnnounced?.month_number === current.month_number;
+  // A winner drawn early for a future month stays hidden until that month starts (1st of the month).
+  const revealed = (m: { is_announced: boolean; phase: string }) => m.is_announced && m.phase !== "upcoming";
+  const revealedMonths = new Set(c.months.filter(revealed).map((m) => m.month_number));
+  const wonBy = new Map(c.months.filter((m) => revealed(m) && m.winner_slot).map((m) => [m.winner_slot!, m]));
+  const hiddenSlots = new Set(c.months.filter((m) => m.is_announced && !revealed(m) && m.winner_slot).map((m) => m.winner_slot!));
   const plannedFor = new Map(c.months.filter((m) => !m.is_announced && m.winner_slot).map((m) => [m.winner_slot!, m]));
-  const done = c.months.filter((m) => m.is_announced).length;
+  const done = c.months.filter(revealed).length;
+  const draws = c.draws.filter((d) => revealedMonths.has(d.month_number));
   const lucky = c.winner_selection === "lucky_draw";
 
   return (
@@ -93,7 +111,7 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
               className="w-full rounded-3xl shadow-xl"
             />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-amber-600">Latest winner</p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-amber-600">{isThisMonth ? "This month's winner" : "Latest winner"}</p>
               <p className="mt-1 text-4xl font-black">Slot {lastAnnounced.winner_slot}</p>
               <p className="mt-1 text-slate-600 dark:text-slate-300">
                 Month {lastAnnounced.month_number} · {monthLabel(lastAnnounced.period_month)}
@@ -102,7 +120,7 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
               {next && (
                 <p className="mt-4 rounded-xl bg-slate-100 px-4 py-3 text-sm dark:bg-slate-800">
                   Next: <b>Month {next.month_number}</b> ({monthLabel(next.period_month)}) ·{" "}
-                  {next.is_announced ? `Slot ${next.winner_slot} (already drawn)` : next.reserved ? "reserved for financial support" : lucky ? "winner by lucky draw" : next.winner_slot ? `Slot ${next.winner_slot}` : "to be decided"}
+                  {next.is_announced ? `already drawn, revealed on 1 ${monthLabel(next.period_month)}` : next.reserved ? "reserved for financial support" : lucky ? "winner by lucky draw" : next.winner_slot ? `Slot ${next.winner_slot}` : "to be decided"}
                 </p>
               )}
             </div>
@@ -126,7 +144,7 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
                   {won && <Trophy className="absolute right-1.5 top-1.5 size-4" style={{ color: t.accent }} />}
                   <span className="text-3xl font-black" style={{ color: t.accent }}>{slot}</span>
                   <span className="mt-1 text-[10px] uppercase tracking-wide text-white/80">
-                    {won ? `Won M${won.month_number}` : !lucky && planned ? `Month ${planned.month_number}` : "Waiting"}
+                    {won ? `Won M${won.month_number}` : hiddenSlots.has(slot) ? "Waiting" : !lucky && planned ? `Month ${planned.month_number}` : "Waiting"}
                   </span>
                 </div>
               );
@@ -149,8 +167,10 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
                       {m.phase === "current" && <span className="ml-2 rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold text-white">NOW</span>}
                     </td>
                     <td className="whitespace-nowrap">
-                      {m.is_announced ? (
+                      {revealed(m) ? (
                         <span className="font-bold"><Trophy className="mr-1 inline size-4 text-amber-500" />Slot {m.winner_slot}</span>
+                      ) : m.is_announced ? (
+                        <span className="text-slate-500">Revealed on 1 {monthLabel(m.period_month)}</span>
                       ) : m.reserved ? (
                         <span className="text-amber-700 dark:text-amber-300">{m.reserve_used ? "Reserve used (support)" : "Reserved (support fund)"}</span>
                       ) : lucky ? (
@@ -172,11 +192,11 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
           </div>
         </section>
 
-        {c.draws.length > 0 && (
+        {draws.length > 0 && (
           <section>
             <h2 className="text-lg font-bold">Lucky draw history</h2>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-              {c.draws.map((d, i) => (
+              {draws.map((d, i) => (
                 <li key={i} className="card card-pad">
                   <p className="text-sm text-slate-500">Month {d.month_number} · {formatDateTime(d.created_at)}</p>
                   <div className="mt-2 flex items-center gap-3">
