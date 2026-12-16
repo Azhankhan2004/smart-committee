@@ -232,18 +232,39 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
           <section>
             <h2 className="text-lg font-bold">Lucky draw history</h2>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-              {c.draws.map((d, i) => (
-                <li key={i} className="card card-pad">
-                  <p className="text-sm text-slate-500">Month {d.month_number} · {formatDateTime(d.created_at)}</p>
-                  <div className="mt-2 flex items-center gap-3">
-                    <span className="grid size-12 place-items-center rounded-xl bg-amber-400 text-2xl font-black text-amber-950 ring-2 ring-amber-300">{d.winner_slot}</span>
-                    <span className="text-sm">
-                      <b>Slot {d.winner_slot} won</b>
-                      <span className="block text-slate-500">Drawn from {d.candidates.length} member{d.candidates.length === 1 ? "" : "s"} who hadn’t won yet</span>
-                    </span>
-                  </div>
-                </li>
-              ))}
+              {c.draws.map((d, i) => {
+                const month = c.months.find((m) => m.month_number === d.month_number);
+                // A winner drawn early for a future month stays secret until the 1st of that month.
+                const secret = !month || !revealed(month);
+                const label = month ? monthLabel(month.period_month) : "";
+                return (
+                  <li key={i} className="card card-pad">
+                    <p className="text-sm text-slate-500">
+                      Month {d.month_number}{label ? ` (${label})` : ""} · drawn {formatDateTime(d.created_at)}
+                    </p>
+                    <div className="mt-2 flex items-center gap-3">
+                      {secret ? (
+                        <span className="grid size-12 place-items-center rounded-xl bg-slate-200 text-2xl font-black text-slate-500 ring-2 ring-slate-300 dark:bg-slate-800 dark:text-slate-400 dark:ring-slate-700">?</span>
+                      ) : (
+                        <span className="grid size-12 place-items-center rounded-xl bg-amber-400 text-2xl font-black text-amber-950 ring-2 ring-amber-300">{d.winner_slot}</span>
+                      )}
+                      <span className="text-sm">
+                        {secret ? (
+                          <>
+                            <b>Winner revealed on 1 {label || "that month"}</b>
+                            <span className="block text-slate-500">The draw is done; the name stays secret until the month starts 🤫</span>
+                          </>
+                        ) : (
+                          <>
+                            <b>Slot {d.winner_slot} won</b>
+                            <span className="block text-slate-500">Drawn from {d.candidates.length} member{d.candidates.length === 1 ? "" : "s"} who hadn’t won yet</span>
+                          </>
+                        )}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}

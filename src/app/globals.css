@@ -123,3 +123,42 @@ body {
 }
 .draw-tick { animation: draw-tick 120ms ease-out; }
 @media (prefers-reduced-motion: reduce) { .draw-tick { animation: none; } }
+
+/* ---------- Login page: money machine & hero animations ---------- */
+@keyframes mm-eject {
+  0% { transform: translate(0, 30px) rotate(0deg) scaleY(0.6); opacity: 0; }
+  8% { opacity: 1; }
+  28% { transform: translate(0, -46px) rotate(-2deg) scaleY(1); opacity: 1; }
+  60% { transform: translate(-30px, -150px) rotate(-12deg) rotateX(60deg); opacity: 0.95; }
+  85% { opacity: 0.4; }
+  100% { transform: translate(-70px, -250px) rotate(-30deg) rotateX(170deg); opacity: 0; }
+}
+@keyframes mm-hum { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(0.6px, -0.4px); } 75% { transform: translate(-0.6px, 0.4px); } }
+@keyframes mm-led { 0%, 100% { opacity: 1; box-shadow: 0 0 10px currentColor; } 50% { opacity: 0.25; box-shadow: none; } }
+@keyframes mm-shine { 0% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(450%) skewX(-20deg); } }
+@keyframes mm-stack { 0% { transform: translateX(-50%) scaleY(0.15); } 85% { transform: translateX(-50%) scaleY(1); } 100% { transform: translateX(-50%) scaleY(1); } }
+@keyframes hfh-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes hfh-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(233, 191, 92, 0.45); } 50% { box-shadow: 0 0 0 14px rgba(233, 191, 92, 0); } }
+@keyframes hfh-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+.mm-wrap { perspective: 700px; }
+.mm-note { animation: mm-eject 2.6s cubic-bezier(0.3, 0.6, 0.4, 1) infinite both; transform-style: preserve-3d; }
+.mm-body { animation: mm-hum 0.18s linear infinite; }
+.mm-led { animation: mm-led 1.2s ease-in-out infinite; color: currentColor; }
+.mm-shine { animation: mm-shine 3.5s ease-in-out infinite; }
+.mm-stack { animation: mm-stack 4s ease-out infinite; }
+.hfh-rise { animation: hfh-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.hfh-glow { animation: hfh-glow 2.6s ease-out infinite; }
+.hfh-gold-text {
+  background: linear-gradient(90deg, #f5d68a, #fff7e0, #e9bf5c, #f5d68a);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hfh-shimmer 5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-note, .mm-body, .mm-led, .mm-shine, .mm-stack, .hfh-rise, .hfh-glow, .hfh-gold-text { animation: none !important; }
+  .mm-note { opacity: 0; }
+}

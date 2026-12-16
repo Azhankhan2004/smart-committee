@@ -3,6 +3,7 @@ import { renderBanner } from "@/lib/banner-render";
 import { monthLabel } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 import { getPublicCommittee } from "@/lib/public-data";
+import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
@@ -16,6 +17,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   if (!c || !m || !m.is_announced || !m.winner_slot) {
     return NextResponse.json({ error: "No announced winner for that month." }, { status: 404 });
   }
+  // A winner drawn early for a future month is secret until that month starts:
+  // only a signed-in admin may see that banner, and it is never cached publicly.
+  const secret = m.phase === "upcoming";
+  if (secret) {
+    const { data } = await (await createClient()).auth.getUser().catch(() => ({ data: { user: null } }));
+    if (!data.user) return NextResponse.json({ error: "No announced winner for that month." }, { status: 404 });
+  }
   return renderBanner(
     {
       slot: m.winner_slot,
@@ -26,6 +34,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
       totalMonths: c.months.length,
       payout: formatMoney(c.payout_amount, c.currency),
     },
-    { cacheSeconds: 3600 },
+    secret ? { private: true } : { cacheSeconds: 3600 },
   );
 }
