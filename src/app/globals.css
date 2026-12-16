@@ -162,3 +162,8 @@ body {
   .mm-note, .mm-body, .mm-led, .mm-shine, .mm-stack, .hfh-rise, .hfh-glow, .hfh-gold-text { animation: none !important; }
   .mm-note { opacity: 0; }
 }
+@keyframes hfh-float-a { 0%, 100% { transform: translate(0, 0) rotate(-14deg); } 50% { transform: translate(-14px, -18px) rotate(-10deg); } }
+@keyframes hfh-float-b { 0%, 100% { transform: translate(0, 0) rotate(9deg); } 50% { transform: translate(16px, 14px) rotate(13deg); } }
+.hfh-float-a { animation: hfh-float-a 9s ease-in-out infinite; }
+.hfh-float-b { animation: hfh-float-b 11s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hfh-float-a, .hfh-float-b { animation: none !important; } }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getPublicCommittee } from "@/lib/public-data";
+import { BigNote } from "./big-note";
 import { LoginForm } from "./login-form";
 import { MoneyMachine } from "./money-machine";
 import { MoneyRain } from "./money-rain";
@@ -69,6 +70,9 @@ export default async function LoginPage() {
 
       {/* Sign-in side */}
       <div className="relative flex items-center justify-center overflow-hidden px-5 py-12">
+        {/* big soft notes in the background */}
+        <BigNote value="5000" from="#e7b84a" to="#a8741d" ink="#5a3a06" className="hfh-float-a -right-56 -top-10 opacity-[0.14] dark:opacity-[0.12]" />
+        <BigNote value="1000" from="#5b8fd6" to="#1f4f91" ink="#0b2348" className="hfh-float-b -bottom-16 -left-40 opacity-[0.10] dark:opacity-[0.09]" />
         {/* mobile: a lighter money rain behind the form */}
         <MoneyRain density={0.6} className="pointer-events-none absolute inset-0 h-full w-full opacity-40 lg:hidden" />
         <div className="relative z-10 w-full max-w-sm rounded-3xl bg-white/80 p-6 shadow-xl ring-1 ring-slate-200 backdrop-blur-md lg:bg-transparent lg:p-0 lg:shadow-none lg:ring-0 lg:backdrop-blur-none dark:bg-slate-950/70 dark:ring-slate-800 lg:dark:bg-transparent">

@@ -10,6 +10,8 @@ import { getPublicCommittee } from "@/lib/public-data";
 import { publicBotFacts } from "@/lib/ai/bot-facts";
 import { getPublicBotExtras } from "@/lib/ai/public-extras";
 import { PublicAssistant } from "./public-assistant";
+import { MoneyMachine } from "@/app/login/money-machine";
+import { MoneyRain } from "@/app/login/money-rain";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +64,8 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
     <div className="min-h-dvh">
       <header className="relative overflow-hidden bg-gradient-to-br from-brand-700 via-brand-800 to-brand-950 text-white">
         <div className="absolute -right-24 -top-24 size-96 rounded-full bg-gold-400/20 blur-3xl" />
+        <MoneyRain density={0.7} className="pointer-events-none absolute inset-0 h-full w-full opacity-70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-brand-950/70 via-transparent to-brand-950/30" />
         <div className="relative mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
           <span className="flex items-center gap-2 text-sm font-semibold">
             <span className="grid size-8 place-items-center rounded-lg bg-white/10 text-xs font-black ring-1 ring-white/20">SC</span>
@@ -73,6 +77,9 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
           </div>
         </div>
         <div className="relative mx-auto max-w-5xl px-5 pb-10 pt-4">
+          <div className="pointer-events-none absolute -bottom-2 right-5 hidden origin-bottom-right scale-[0.72] lg:block">
+            <MoneyMachine />
+          </div>
           <div className="flex items-center gap-4">
             {c.logo && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -88,7 +95,7 @@ export default async function PublicCommitteePage({ params }: { params: Promise<
             {" · "}
             {lucky ? "Winners chosen by lucky draw" : "Winners in a fixed order"}
           </p>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="relative mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:max-w-[700px]">
             {[
               { icon: Users, label: "Members", value: c.slots.length },
               { icon: Wallet, label: "Monthly", value: formatMoney(c.monthly_contribution, c.currency) },
