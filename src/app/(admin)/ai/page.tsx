@@ -11,6 +11,9 @@ import { ChatClient } from "./chat-client";
 
 export const metadata = { title: "AI Insights" };
 
+/** The "How the model works" card. Hidden for now; change to true to show it again. */
+const SHOW_MODEL_DETAILS = false;
+
 const levelTone: Record<RiskLevel, "green" | "amber" | "red"> = { low: "green", medium: "amber", high: "red" };
 const levelLabel: Record<RiskLevel, string> = { low: "Low", medium: "Medium", high: "High" };
 const pct = (n: number) => `${Math.round(n * 100)}%`;
@@ -120,6 +123,9 @@ export default async function AiPage() {
         <ChatClient geminiReady={geminiConfigured()} />
       </Card>
 
+      {/* Model details are kept in the code but hidden on screen. Set SHOW_MODEL_DETAILS = true to show them again. */}
+      {SHOW_MODEL_DETAILS && (
+        <>
       <Card className="mt-5" title="How the model works">
         <div className="grid gap-5 text-sm md:grid-cols-2">
           <div className="space-y-2">
@@ -147,6 +153,8 @@ export default async function AiPage() {
           </div>
         </div>
       </Card>
+        </>
+      )}
     </>
   );
 }
